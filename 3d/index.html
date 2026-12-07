@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ambassadori Island 3D – reBatumi (demo)</title>
+<meta name="description" content="Interaktyvus 3D Ambassadori Island maketas: stebėkite, kaip sala kyla iš jūros, ir sužinokite apie pirmąjį 58 aukštų dangoraižį. reBatumi demonstracinė versija.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A3029">
+<meta property="og:title" content="Ambassadori Island 3D – reBatumi">
+<meta property="og:description" content="Interaktyvus salos maketas pagal generalinį planą.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/map.jpg">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+
+<header class="hdr" id="hdr">
+  <div class="hdr__in">
+    <a class="hdr__logo" href="#top" aria-label="reBatumi"><img src="assets/logo.png" alt="reBatumi" width="150" height="41"></a>
+    <nav class="nav" aria-label="Puslapio skyriai">
+      <a href="#sala" data-i18n="n_sala">Sala</a>
+      <a href="#first" data-i18n="n_first">Ambassadori First</a>
+      <a href="#butai" data-i18n="n_butai">Butai</a>
+      <a href="#statybos" data-i18n="n_build">Statybos</a>
+      <a href="#vebinaras" data-i18n="n_web">Vebinaras</a>
+    </nav>
+    <div class="hdr__r">
+      <div class="lang" role="group" aria-label="Kalba / Language">
+        <button type="button" data-lang="lt" aria-pressed="true">LT</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn--sm btn--cognac hdr__cta" href="#forma" data-i18n="cta_offer">Gauti pasiūlymą</a>
+      <button class="burger" type="button" aria-controls="menu" aria-expanded="false"><span></span><span></span><b data-i18n="menu">Meniu</b></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Meniu" hidden>
+  <nav>
+    <a href="#sala" data-i18n="n_sala">Sala</a><a href="#first" data-i18n="n_first">Ambassadori First</a><a href="#butai" data-i18n="n_butai">Butai</a>
+    <a href="#galerija" data-i18n="n_gal">Galerija</a><a href="#statybos" data-i18n="n_build">Statybos</a><a href="#vebinaras" data-i18n="n_web">Vebinaras</a><a href="#forma" data-i18n="n_contact">Kontaktai</a>
+  </nav>
+  <a class="btn btn--cognac" href="#forma" data-i18n="cta_offer">Gauti pasiūlymą</a>
+</div>
+
+<main id="turinys">
+<!-- ============ HERO: 3D island ============ -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="hero__stage">
+    <img class="hero__fallback" src="assets/map.jpg" alt="" aria-hidden="true">
+    <canvas class="hero__canvas" id="island" aria-label="Interaktyvus 3D salos maketas" role="img"></canvas>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="hotspots" id="hotspots" aria-label="Salos objektai"></div>
+    <div class="loader" id="loader" role="status"><span class="loader__ring"></span><span data-i18n="loading">Ruošiamas 3D maketas…</span></div>
+  </div>
+
+  <div class="hero__copy wrap">
+    <p class="pill-label"><i></i><span data-i18n="h_label">Ambassadori Island · Batumis</span></p>
+    <h1 id="hero-h"><span data-i18n="h1a">Sala, kuri</span> <em data-i18n="h1b">keičia Batumį.</em></h1>
+    <p class="hero__p" data-i18n="h_p">Didžiausias Gruzijos NT projektas: 84 hektarai jūroje, pirmasis 58 aukštų dangoraižis ir išankstiniai pardavimai startinėmis kainomis. Padedame išsirinkti ir įsigyti butą lietuviškai.</p>
+    <div class="btns">
+      <a class="btn btn--light" href="#forma" data-i18n="cta_offer">Gauti pasiūlymą</a>
+      <a class="btn btn--ghost" href="#vebinaras" data-i18n="cta_web">Vebinaras gruodžio 8 d.</a>
+    </div>
+  </div>
+
+  <div class="build" aria-label="Statybos etapai">
+    <div class="build__top">
+      <p class="build__t"><span data-i18n="b_title">Kaip kyla sala</span> <b id="floorTag" hidden></b></p>
+      <div class="build__ctl">
+        <button class="ic" type="button" id="bPlay" aria-label="Pakartoti statybą" title="Pakartoti"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+        <button class="ic" type="button" id="bZoomIn" aria-label="Priartinti" title="Priartinti"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+        <button class="ic" type="button" id="bZoomOut" aria-label="Atitolinti" title="Atitolinti"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
+        <button class="ic" type="button" id="bReset" aria-label="Pradinis vaizdas" title="Pradinis vaizdas"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-1.8-4.3L13 11h7V4l-2.4 2.4A8 8 0 0 0 12 4z"/></svg></button>
+        <button class="ic ic--txt" type="button" id="bRotate" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 6c4.4 0 8 1.8 8 4s-3.6 4-8 4l2 2-1.4 1.4L8.2 13l4.4-4.4L14 10l-2 2c3.6 0 6-1.2 6-2s-2.4-2-6-2-6 1-6 2H4c0-2.2 3.6-4 8-4z"/></svg><span data-i18n="rotate">Sukti</span></button>
+      </div>
+    </div>
+    <ol class="stages" id="stages">
+      <li><button type="button" data-stage="0"><b data-i18n="s1y">2026</b><span data-i18n="s1">Sausumos formavimas – priimta 48 ha</span></button></li>
+      <li><button type="button" data-stage="1"><b data-i18n="s2y">Spalis–lapkritis 2026</b><span data-i18n="s2">199 poliai po 65 m, parkingas 300+ auto</span></button></li>
+      <li><button type="button" data-stage="2"><b data-i18n="s3y">Generalinis planas</b><span data-i18n="s3">49 % žaluma, vilos, jachtklubas</span></button></li>
+      <li><button type="button" data-stage="3"><b data-i18n="s4y">Planuojama 2029</b><span data-i18n="s4">Ambassadori First – 58 aukštai</span></button></li>
+    </ol>
+    <label class="scrub"><span class="sr" data-i18n="scrub">Statybos eiga</span><input type="range" id="scrub" min="0" max="1000" value="0"></label>
+    <p class="build__note" data-i18n="disclaimer">Iliustracija pagal viešą generalinį planą – ne tikslus projekto modelis.</p>
+  </div>
+  <a class="hero__down" href="#sala" aria-label="Slinkti žemyn"><span></span></a>
+</section>
+
+<!-- ============ NUMBERS + ABOUT ============ -->
+<section class="sec" id="sala" aria-labelledby="sala-h">
+  <div class="wrap">
+    <ul class="nums">
+      <li><b data-count="84">84</b><sup>ha</sup><span data-i18n="num1">salos ir pusiasalių plotas</span></li>
+      <li><b data-count="49">49</b><sup>%</sup><span data-i18n="num2">teritorijos – parkai ir poilsio zonos</span></li>
+      <li><b data-count="58">58</b><sup data-i18n="floors_u">aukštai</sup><span data-i18n="num3">pirmasis dangoraižis First Tower</span></li>
+      <li><b>≈400</b><span data-i18n="num4">butų jau įsigijo pirkėjai iš 40 šalių</span></li>
+    </ul>
+    <div class="split">
+      <div>
+        <p class="lbl" data-i18n="about_l">Apie salą</p>
+        <h2 id="sala-h"><span data-i18n="about_h1">Ateities miestas</span> <em data-i18n="about_h2">prie jūros.</em></h2>
+        <p data-i18n="about_p1">Ambassadori Island Batumi – dirbtinė sala ir du pusiasaliai Juodojoje jūroje. Čia planuojami daugiafunkciai dangoraižiai, privačios vilos, viešbučiai, prekybos ir pramogų centrai, jachtklubas ir viešosios erdvės.</p>
+        <p data-i18n="about_p2">Beveik pusė teritorijos – žaluma: 49 % ploto skirta parkams ir poilsiui, įskaitant 9 hektarų centrinį parką. Projekto pagrindas – tvari urbanistika, ekologiškas transportas ir energiją taupantys pastatai.</p>
+      </div>
+      <div class="acc" id="partners">
+        <p class="lbl" data-i18n="partners_h">Kas kuria salą</p>
+        <details open><summary>Ambassadori Group</summary><p data-i18n="pa1">Nuo 2004 m. – viešbučiai, golfo kurortas, vynuogynai, restoranai Gruzijoje.</p></details>
+        <details><summary>ARUP</summary><p data-i18n="pa2">Generalinis planas ir „protingo miesto“ koncepcija.</p></details>
+        <details><summary>SHoP Architects</summary><p data-i18n="pa3">Dangoraižio „The Gate“ architektūra.</p></details>
+        <details><summary>Yüksel Proje</summary><p data-i18n="pa4">Salos inžinerija ir statybos sprendimai.</p></details>
+        <details><summary>Colliers</summary><p data-i18n="pa5">Rinkos tyrimai ir ekonominis pagrįstumas.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AMBASSADORI FIRST ============ -->
+<section class="sec sec--dark" id="first" aria-labelledby="first-h">
+  <div class="wrap split split--media">
+    <div>
+      <p class="lbl" data-i18n="first_l">Pirmasis dangoraižis</p>
+      <h2 id="first-h"><span>Ambassadori First –</span> <em data-i18n="first_h2">jūsų naujas adresas.</em></h2>
+      <p data-i18n="first_p">58 aukštų dangoraižis su studijomis, vieno ir dviejų miegamųjų butais. Viduje – darbo erdvės, gyventojų paslaugos, restoranai, poilsio ir sveikatingumo zonos, o ant stogo – sraigtasparnių aikštelė.</p>
+      <ul class="offer">
+        <li><b>2 800</b><sup>USD/m²</sup><span data-i18n="of1">startinė kaina – nuo</span></li>
+        <li><b>10</b><sup>%</sup><span data-i18n="of2">pradinis įnašas</span></li>
+        <li><b>2029</b><span data-i18n="of3">planuojamas užbaigimas</span></li>
+        <li><b>0</b><sup>%</sup><span data-i18n="of4">mokestis parduodant būstą po 2 metų*</span></li>
+      </ul>
+      <p class="fine" data-i18n="of_note">* Gruzijoje, kai būstas išlaikytas ilgiau nei 2 metus ir taikoma įstatymo lengvata. Kainos ir sąlygos – vystytojo, pasitikslinkite prieš perkant.</p>
+      <button class="btn btn--latte" type="button" data-show-stage="3" data-i18n="show_tower">Rodyti bokštą 3D</button>
+    </div>
+    <figure class="media"><img src="assets/tower.jpg" alt="Ambassadori First dangoraižio vizualizacija" loading="lazy" width="1400" height="788"></figure>
+  </div>
+</section>
+
+<!-- ============ APARTMENTS (tabs) ============ -->
+<section class="sec" id="butai" aria-labelledby="butai-h">
+  <div class="wrap">
+    <div class="sh"><div><p class="lbl" data-i18n="apt_l">Butai</p><h2 id="butai-h"><span data-i18n="apt_h1">Pasirinkite</span> <em data-i18n="apt_h2">savo butą.</em></h2></div>
+      <p data-i18n="apt_p">Visi butai – su vaizdu į jūrą ir miestą. Tikslias kainas ir laisvus butus atsiųsime WhatsApp.</p></div>
+    <div class="tabs">
+      <div class="tabs__list" role="tablist" aria-label="Butų tipai">
+        <button role="tab" id="t-0" aria-selected="true" aria-controls="p-0" data-i18n="apt_t1">Studija</button>
+        <button role="tab" id="t-1" aria-selected="false" aria-controls="p-1" tabindex="-1" data-i18n="apt_t2">1 miegamojo</button>
+        <button role="tab" id="t-2" aria-selected="false" aria-controls="p-2" tabindex="-1" data-i18n="apt_t3">2 miegamųjų</button>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="p-0" aria-labelledby="t-0"><figure><img src="assets/ts.jpg" alt="Studijos išplanavimas" loading="lazy" width="1400" height="756"></figure><div><b class="area">37,10–44,95 m²</b><p data-i18n="apt_d1">Studija su vaizdu į jūrą ir miestą.</p><button class="btn btn--cognac" type="button" data-pick="Studija" data-i18n="get_prices">Gauti kainas</button></div></div>
+      <div class="tabs__panel" role="tabpanel" id="p-1" aria-labelledby="t-1" hidden><figure><img src="assets/t1.jpg" alt="Vieno miegamojo buto išplanavimas" loading="lazy" width="1400" height="756"></figure><div><b class="area">53,45–72,55 m²</b><p data-i18n="apt_d2">Vieno miegamojo butas su vaizdu į jūrą ir miestą.</p><button class="btn btn--cognac" type="button" data-pick="1 miegamojo" data-i18n="get_prices">Gauti kainas</button></div></div>
+      <div class="tabs__panel" role="tabpanel" id="p-2" aria-labelledby="t-2" hidden><figure><img src="assets/t2.jpg" alt="Dviejų miegamųjų buto išplanavimas" loading="lazy" width="1400" height="756"></figure><div><b class="area">108,40–109,10 m²</b><p data-i18n="apt_d3">Dviejų miegamųjų butas su vaizdu į jūrą ir miestą.</p><button class="btn btn--cognac" type="button" data-pick="2 miegamųjų" data-i18n="get_prices">Gauti kainas</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RENT ============ -->
+<section class="sec sec--latte" aria-labelledby="rent-h">
+  <div class="wrap">
+    <div class="sh"><div><p class="lbl" data-i18n="rent_l">Nuomos pajamos</p><h2 id="rent-h"><span data-i18n="rent_h1">Sala, kuri dirba</span> <em data-i18n="rent_h2">ištisus metus.</em></h2></div>
+      <p data-i18n="rent_p">Turistų sezonas Batumyje – ne vienintelis pajamų šaltinis: salos infrastruktūra kuriama, kad apartamentai būtų užimti visus metus.</p></div>
+    <ul class="cards">
+      <li><h3 data-i18n="r1h">Renginių centras 5 000 žmonių</h3><p data-i18n="r1p">Koncertai, tarptautinės parodos ir konferencijos – apgyvendinimo paklausa ne tik vasarą.</p></li>
+      <li><h3 data-i18n="r2h">Vandens parkas ir pramogų centras</h3><p data-i18n="r2p">Šalia pastato juos planuojama atidaryti 2029 metais.</p></li>
+      <li><h3 data-i18n="r3h">Bilietai + apgyvendinimas</h3><p data-i18n="r3p">Ambassadori Hospitality planuoja sujungti renginių bilietų ir apartamentų rezervacijas vienoje sistemoje.</p></li>
+      <li><h3 data-i18n="r4h">Profesionalus nuomos valdymas</h3><p data-i18n="r4p">Jūsų butą nuomoja ir prižiūri valdymo komanda – jums nereikia būti Batumyje.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="sec" id="galerija" aria-labelledby="gal-h">
+  <div class="wrap">
+    <div class="sh"><div><p class="lbl" data-i18n="gal_l">Galerija</p><h2 id="gal-h">Ambassadori <em>Island.</em></h2></div><p data-i18n="gal_p">Vystytojo vizualizacijos. Paspauskite nuotrauką, kad padidintumėte.</p></div>
+    <ul class="gal" id="gal">
+      <li class="gal__big"><button type="button" data-i="0"><img src="assets/g0.jpg" alt="Jachtų prieplauka ir vilos saloje" loading="lazy" width="1400" height="788"></button></li>
+      <li><button type="button" data-i="1"><img src="assets/g1.jpg" alt="Salos parkas ir krantinė" loading="lazy" width="1400" height="1750"></button></li>
+      <li><button type="button" data-i="2"><img src="assets/g2.jpg" alt="Salos vaizdas iš viršaus" loading="lazy" width="1400" height="1750"></button></li>
+      <li><button type="button" data-i="3"><img src="assets/g3.jpg" alt="Sala vakare" loading="lazy" width="1400" height="1750"></button></li>
+      <li><button type="button" data-i="4"><img src="assets/in0.jpg" alt="Buto interjeras" loading="lazy" width="1400" height="1212"></button></li>
+      <li><button type="button" data-i="5"><img src="assets/g5.jpg" alt="Dangoraižiai prie jūros" loading="lazy" width="1400" height="788"></button></li>
+    </ul>
+    <p class="fine" data-i18n="src">Informacija, vizualizacijos ir video – vystytojo Ambassadori Island Batumi (islandambassadori.com), 2026 m. gruodis.</p>
+  </div>
+</section>
+
+<!-- ============ CONSTRUCTION TIMELINE ============ -->
+<section class="sec sec--dark" id="statybos" aria-labelledby="st-h">
+  <div class="wrap">
+    <div class="sh"><div><p class="lbl" data-i18n="st_l">Statybos</p><h2 id="st-h"><span data-i18n="st_h1">Statybos</span> <em data-i18n="st_h2">jau vyksta.</em></h2></div><p data-i18n="st_p">Duomenys – iš vystytojo statybų ataskaitų ir naujienų. Paspauskite etapą – parodysime jį 3D makete.</p></div>
+    <ol class="tl">
+      <li><b>2026</b><p data-i18n="tl1">Projektas perėjo iš sausumos formavimo į aktyvių statybų etapą. Oficialiai priimta 48 ha dirbtinės žemės.</p><button class="link" type="button" data-show-stage="0" data-i18n="show3d">Rodyti 3D</button></li>
+      <li><b data-i18n="s2y">Spalis–lapkritis 2026</b><p data-i18n="tl2">Įrengti ir užbetonuoti visi 199 poliai – kiekvienas 65 m gylio. Baigta keturių aukštų automobilių stovėjimo aikštelė daugiau nei 300 automobilių.</p><button class="link" type="button" data-show-stage="1" data-i18n="show3d">Rodyti 3D</button></li>
+      <li><b data-i18n="tl3y">Toliau</b><p data-i18n="tl3">Pirmojo dangoraižio – 58 aukštų First Tower – konstrukcijos.</p><button class="link" type="button" data-show-stage="3" data-i18n="show3d">Rodyti 3D</button></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ WEBINAR ============ -->
+<section class="sec sec--latte" id="vebinaras" aria-labelledby="web-h">
+  <div class="wrap sh sh--cta">
+    <div><p class="lbl" data-i18n="web_l">Vebinaras</p><h2 id="web-h"><span data-i18n="web_h1">Nemokamas vebinaras</span> <em data-i18n="web_h2">gruodžio 8 d., 18:00.</em></h2></div>
+    <div><p data-i18n="web_p">Konstantin Salnikov gyvai per Google Meet pristatys salos koncepciją, pirmąjį pastatą, kainas, išplanavimus, mokėjimo sąlygas, nuomos valdymą, privalumus ir rizikas. Lietuvos laiku.</p>
+      <button class="btn btn--cognac" type="button" data-pick="Vebinaras" data-i18n="web_btn">Registruotis nemokamai</button></div>
+  </div>
+</section>
+
+<!-- ============ FORM ============ -->
+<section class="sec sec--dark" id="forma" aria-labelledby="f-h">
+  <div class="wrap split">
+    <div>
+      <p class="lbl">Ambassadori Island</p>
+      <h2 id="f-h"><span data-i18n="f_h1">Gaukite</span> <em data-i18n="f_h2">pasiūlymą.</em></h2>
+      <p data-i18n="f_p">Pasirinkite buto tipą ir palikite kontaktus – atsiųsime laisvus butus, kainas ir mokėjimo grafiką.</p>
+      <ul class="contacts">
+        <li><span>WhatsApp</span><a href="https://wa.me/995501999789">+995 501 999 789</a></li>
+        <li><span data-i18n="c_mail">El. paštas</span><a href="mailto:rebatumire@gmail.com">rebatumire@gmail.com</a></li>
+        <li><span>Instagram</span><a href="https://www.instagram.com/batumis_lietuviams" target="_blank" rel="noopener">@batumis_lietuviams</a></li>
+        <li><span>TikTok</span><a href="https://www.tiktok.com/@re.batumi" target="_blank" rel="noopener">@re.batumi</a></li>
+        <li><span data-i18n="c_addr">Adresas</span><span>20 Luka Asatiani St, Batumi</span></li>
+      </ul>
+    </div>
+    <form class="form" id="form" novalidate>
+      <fieldset class="chips"><legend data-i18n="f_type">Buto tipas</legend>
+        <label><input type="radio" name="type" value="Studija" checked><span data-i18n="apt_t1">Studija</span></label>
+        <label><input type="radio" name="type" value="1 miegamojo"><span data-i18n="apt_t2">1 miegamojo</span></label>
+        <label><input type="radio" name="type" value="2 miegamųjų"><span data-i18n="apt_t3">2 miegamųjų</span></label>
+        <label><input type="radio" name="type" value="Vebinaras"><span data-i18n="n_web">Vebinaras</span></label>
+        <label><input type="radio" name="type" value="Kita"><span data-i18n="other">Kita</span></label>
+      </fieldset>
+      <div class="row">
+        <label class="fld"><span><span data-i18n="f_name">Vardas</span> <i aria-hidden="true">*</i></span><input name="name" autocomplete="name" required aria-describedby="e-name"><small class="err" id="e-name" data-i18n="e_name" hidden>Įrašykite vardą.</small></label>
+        <label class="fld"><span><span data-i18n="f_phone">WhatsApp numeris</span> <i aria-hidden="true">*</i></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+370…" required aria-describedby="e-phone"><small class="err" id="e-phone" data-i18n="e_phone" hidden>Įrašykite numerį su šalies kodu, pvz. +370 600 00000.</small></label>
+      </div>
+      <label class="fld"><span data-i18n="f_email">El. paštas</span><input name="email" type="email" autocomplete="email" aria-describedby="e-email"><small class="err" id="e-email" data-i18n="e_email" hidden>Patikrinkite el. pašto adresą.</small></label>
+      <label class="fld"><span data-i18n="f_msg">Trumpai apie jūsų klausimą</span><textarea name="msg" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" name="ok" required aria-describedby="e-ok"><span data-i18n="f_ok">Sutinku, kad reBatumi susisiektų su manimi dėl šios užklausos.</span></label>
+      <small class="err" id="e-ok" data-i18n="e_ok" hidden>Pažymėkite sutikimą.</small>
+      <button class="btn btn--cognac" type="submit" data-i18n="f_send">Siųsti užklausą</button>
+      <p class="fine" data-i18n="f_demo">Demonstracinė versija: duomenys niekur nesiunčiami.</p>
+      <div class="ok" id="formOk" role="status" hidden><b data-i18n="ok_h">Ačiū!</b><p data-i18n="ok_p">Tikroje svetainėje užklausa atsidarytų WhatsApp su jūsų duomenimis. Šioje demo versijoje nieko neišsiųsta.</p><button class="link" type="button" id="formAgain" data-i18n="ok_again">Užpildyti iš naujo</button></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr__in">
+    <img src="assets/logo.png" alt="reBatumi" width="150" height="41" loading="lazy">
+    <p data-i18n="ftr">reBatumi – NT, investicijos ir persikėlimas į Batumį. 20 Luka Asatiani St, Batumi.</p>
+    <p class="fine" data-i18n="ftr_demo">3D maketas – iliustracija pagal viešą Ambassadori Island generalinį planą. Demonstracinė versija peržiūrai.</p>
+  </div>
+</footer>
+
+<!-- hotspot info dialog -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+  <div class="sheet__card"><button class="sheet__x" type="button" aria-label="Uždaryti">×</button><p class="lbl" id="sheet-l"></p><h3 id="sheet-h"></h3><p id="sheet-p"></p><a class="link" id="sheet-a" href="#"></a></div>
+</div>
+<!-- gallery lightbox -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Galerija" hidden>
+  <button class="lb__x" type="button" aria-label="Uždaryti">×</button>
+  <button class="lb__nav lb__prev" type="button" aria-label="Ankstesnė">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb__nav lb__next" type="button" aria-label="Kita">›</button>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
