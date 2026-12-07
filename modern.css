@@ -214,3 +214,9 @@ a.web__c:hover{background:var(--bg-2)}
 }
 .pil__c--gold .tags li{background:rgba(255,255,255,.1);border-color:transparent;color:rgba(255,255,255,.88)}
 @media (max-width:760px){.ah::after{background:linear-gradient(0deg,rgba(6,26,22,.92) 0%,rgba(6,26,22,.72) 55%,rgba(6,26,22,.55) 80%,rgba(6,26,22,.6) 100%)}.ah h1{text-shadow:0 2px 18px rgba(0,0,0,.35)}}
+/* audit fixes: skip link, tap targets */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:var(--brand);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;transition:top .2s}
+.skip-link:focus{top:12px}
+.m-sub a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.m-sub{gap:0 18px}
+@media (max-width:760px){.lang a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px}}
