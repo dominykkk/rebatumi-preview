@@ -2,6 +2,7 @@
 // traced from the developer's public master-plan render. NOT an exact project model.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const COL = {
   land: 0xEDE5D5, rock: 0x8F8472, park: 0x5F8B4E, park2: 0x7FA463, road: 0xD8D1C3,
@@ -147,6 +148,8 @@ export function createIsland(canvas, opts = {}) {
       }`,
   })));
   scene.add(sky);
+  { const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(new THREE.Mesh(sky.geometry, sky.material));
+    const rt = pm.fromScene(es, 0.02, 1, 2000); scene.environment = rt.texture; disposables.push(rt, pm); }
 
   // land
   const pieces = landPieces();
@@ -228,7 +231,8 @@ export function createIsland(canvas, opts = {}) {
   }
   flat(rrect(-4.6, 6, 4.6, 46, 1.2), parkMat, 'spine');
   flat(rrect(-.9, 6, .9, 46, .4), roadMat, 'spine', .045);
-  for (const k of Object.keys(CRES)) { const [cx, cy, r, t, a0, a1] = CRES[k]; flat(band(cx, cy, r, t * .16, a0, a1), roadMat, k); }
+  const lawnMat = track(new THREE.MeshStandardMaterial({ color: 0x86A964, roughness: 1 }));
+  for (const k of Object.keys(CRES)) { const [cx, cy, r, t, a0, a1] = CRES[k]; flat(band(cx, cy, r, t * .84, a0, a1), lawnMat, k); flat(band(cx, cy, r, t * .13, a0, a1), roadMat, k, .045); }
 
   // villas + pools along crescents (instanced)
   const villaSpots = [];
@@ -318,9 +322,100 @@ export function createIsland(canvas, opts = {}) {
     m.position.copy(W(x, y, top('base'))); root.add(m); return m;
   });
 
+  // ---------- detailed kit (Blender: preview-3d/blender/build_assets.py → assets/island-kit.glb) ----------
+  // Prototypes modelled after the developer's public renders; placed here on the traced master plan.
+  const KIT = { ready: false, parts: {} };
+  const kitURL = opts.kitURL || new URL('../assets/island-kit.glb', import.meta.url).href;
+  const PODIUM = .72, CROWN = 1.25, FT_W = 5.0;
+  // other towers on the developer's master plan (planned) — [x, y, heightScale, rotation]
+  const PLAN = { A: [[-16, 3.5, 1, 0], [-40, 3, .85, .2], [38, 3, .8, -.15]], B: [[-6, -1, .62, 0], [6, -1, .62, 0], [31, 2.2, 1, 0], [-24, 0, .75, .3]], T: [[-31, 2.2, .9, .4]] };
+  // spots
+  const Rk = rng(99);
+  const kVilla = [], kTown = [], kPalm = [], kTree = [], kCyp = [], kRock = [], kSail = [];
+  for (const k of ['innerL', 'innerR']) { const [cx, cy, r, t, a0, a1] = CRES[k];
+    for (const s of [-1, 1]) { const rr = r + s * t * .27, L = Math.abs(a1 - a0) * rr, n = Math.floor(L / 2.25);
+      for (let i = 1; i < n - 1; i++) { const a = a0 + (a1 - a0) * (i + .5) / n, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a); if (y < 10 && Math.abs(x) < 48) continue; kVilla.push({ x, y, rot: a + (s < 0 ? Math.PI : 0), id: k, j: Rk() }); } } }
+  for (const k of ['outerL', 'outerR']) { const [cx, cy, r, t, a0, a1] = CRES[k];
+    for (const s of [-1, 1]) { const rr = r + s * t * .25, L = Math.abs(a1 - a0) * rr, n = Math.floor(L / .8);
+      for (let i = 2; i < n - 2; i++) { if (i % 9 === 8) continue; const a = a0 + (a1 - a0) * (i + .5) / n, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a); if (y < 10 && Math.abs(x) < 48) continue; kTown.push({ x, y, rot: a + (s < 0 ? Math.PI : 0), id: k, j: Rk() }); } } }
+  // palms on promenades (crescent rims, spine edges, base), park trees + cypresses on the spine
+  for (const k of Object.keys(CRES)) { const [cx, cy, r, t, a0, a1] = CRES[k];
+    for (const s of [-1, 1]) { const rr = r + s * t * .46, L = Math.abs(a1 - a0) * rr, n = Math.floor(L / (mobile ? 3.2 : 1.9));
+      for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (i + .5) / n, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a); if (y < 10 && Math.abs(x) < 48) continue; kPalm.push({ x, y, s: .8 + Rk() * .4, rot: Rk() * 6.3, id: k }); } }
+    for (let i = 0; i < (mobile ? 20 : 45); i++) { const a = a0 + (a1 - a0) * Rk(), rr = r + (Rk() - .5) * t * .2, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a); if (y < 10 && Math.abs(x) < 48) continue; (Rk() < .5 ? kCyp : kTree).push({ x, y, s: .5 + Rk() * .3, rot: Rk() * 6.3, id: k }); } }
+  for (let y = 4; y < 48; y += mobile ? 2.6 : 1.6) for (const sx of [-1, 1]) kPalm.push({ x: sx * 6.6, y, s: .85 + Rk() * .3, rot: Rk() * 6.3, id: 'spine' });
+  for (let i = 0; i < (mobile ? 170 : 380); i++) { const y = 7 + Rk() * 38, hw = 4.3 * (1 - (y - 7) / 46) + .4, x = (Rk() - .5) * 2 * hw; if (Math.abs(x) < .9) continue; (Rk() < .22 ? kCyp : kTree).push({ x, y, s: .7 + Rk() * .5, rot: Rk() * 6.3, id: 'spine' }); }
+  for (let x = -46; x <= 46; x += mobile ? 3 : 2) { if (Math.abs(x - TOWER[0]) < 5 || Math.abs(x - TOWER[0] - 9) < 5) continue; kPalm.push({ x, y: 8 + Rk() * .3, s: .9, rot: Rk() * 6.3, id: 'base' }); }
+  // revetment rocks along every land edge
+  for (const pc of pieces) { if (pc.id === 'cause') continue; const P = pc.P; let acc = 0; const step = mobile ? 1.6 : .95;
+    for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let d = (step - acc); d < L; d += step) { const f = d / L; kRock.push({ x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, s: .7 + Rk() * .6, rot: Rk() * 6.3, id: pc.id }); acc = 0; }
+      acc = (acc + L) % step; } }
+  for (let i = 0; i < 7; i++) kSail.push({ x: -70 + Rk() * 140, y: 70 + Rk() * 40, rot: Rk() * 6.3 });
+
+  function instancer(proto, n, matOverride) {
+    const out = []; proto.updateMatrixWorld(true); const inv = proto.matrixWorld.clone().invert();
+    proto.traverse(m => { if (!m.isMesh) return; const im = new THREE.InstancedMesh(m.geometry, matOverride || m.material, Math.max(1, n));
+      im.userData.local = inv.clone().multiply(m.matrixWorld); im.frustumCulled = false; im.castShadow = !mobile && !matOverride; im.receiveShadow = !mobile; im.count = n; root.add(im); out.push(im); });
+    const M = new THREE.Matrix4();
+    return { meshes: out, n, set(i, mtx) { for (const im of out) { M.multiplyMatrices(mtx, im.userData.local); im.setMatrixAt(i, M); } },
+      done() { out.forEach(im => (im.instanceMatrix.needsUpdate = true)); }, show(v) { out.forEach(im => (im.visible = v)); } };
+  }
+  function tuneMaterials(gl) {
+    gl.scene.traverse(m => { if (!m.isMesh) return; const mt = m.material; mt.envMapIntensity = 1;
+      if (mt.name === 'glass') { mt.metalness = .55; mt.roughness = .05; mt.envMapIntensity = 1.35; }
+      if (mt.name === 'water') { mt.emissive = new THREE.Color(0x0f6d78); mt.emissiveIntensity = .35; mt.roughness = .05; }
+      if (mt.name === 'palmleaf' || mt.name === 'leaf' || mt.name === 'leaf2') mt.side = THREE.DoubleSide;
+      if (mt.name === 'hull') mt.envMapIntensity = .8; });
+  }
+  new GLTFLoader().load(kitURL, gl => {
+    tuneMaterials(gl); const P = n => gl.scene.getObjectByName(n);
+    const pk = KIT.parts;
+    pk.villa = instancer(P('villa'), kVilla.length); pk.town = instancer(P('townhouse'), kTown.length);
+    pk.palm = instancer(P('palm'), kPalm.length); pk.tree = instancer(P('tree'), kTree.length); pk.cyp = instancer(P('cypress'), kCyp.length);
+    pk.rock = instancer(P('rock'), kRock.length); pk.yacht = instancer(P('yacht'), yachts.length); pk.sail = instancer(P('sailboat'), kSail.length);
+    pk.floor = instancer(P('first_floor'), FLOORS); pk.podium = instancer(P('first_podium'), 1); pk.crown = instancer(P('first_crown'), 1);
+    pk.parking = instancer(P('parking'), 1); pk.dome = instancer(P('dome'), 1); pk.heli = instancer(P('pav_heli'), 1); pk.round = instancer(P('pav_round'), 1);
+    pk.gA = instancer(P('tower_a'), PLAN.A.length, ghostMat); pk.gB = instancer(P('tower_b'), PLAN.B.length, ghostMat); pk.gT = instancer(P('tree_tower'), PLAN.T.length, ghostMat);
+    ghostMat.color.set(0xF1F3F1); ghostMat.roughness = .45; ghostMat.depthWrite = true;
+    pk.rock.meshes.forEach(m => (m.castShadow = false));
+    // retire the simple placeholder meshes
+    KIT.old = [villas, pools, treeMesh, yachtMesh, parking, tower, crown, dome, domeRing, pavL, pavR, ...ghosts];
+    KIT.ready = true; KIT.gl = gl; shown = -1;
+  }, undefined, err => console.warn('kit not loaded, keeping simple model', err));
+
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const put = (part, i, x, y, h, rot, sx, sy = sx, sz = sx) => { pos.copy(W(x, y, h)); q.setFromAxisAngle(up, rot); sc.set(sx || 1e-4, sy || 1e-4, sz || 1e-4); mtx.compose(pos, q, sc); part.set(i, mtx); };
+  function applyKit(p) {
+    KIT.old.forEach(m => (m.visible = false));
+    const pk = KIT.parts; const landK = id => { const m = land[id]; return m ? (m.position.y + 4) / (m.userData.top + 4) : 1; };
+    kRock.forEach((r, i) => { const k = clamp01(landK(r.id)); put(pk.rock, i, r.x, r.y, -1.6 + (top(r.id) - .55 + 1.6) * k, r.rot, r.s * (k > .02 ? 1 : 0), r.s * .8 * (k > .02 ? 1 : 0), r.s); }); pk.rock.done();
+    const gT = n => clamp01(seg(p, .46, .64) * 1.8 - n * .8);
+    kPalm.forEach((t, i) => { const k = backOut(gT((i % 41) / 41)); put(pk.palm, i, t.x, t.y, top(t.id), t.rot, k * t.s); }); pk.palm.done();
+    kTree.forEach((t, i) => { const k = backOut(gT((i % 37) / 37)); put(pk.tree, i, t.x, t.y, top(t.id), t.rot, k * t.s); }); pk.tree.done();
+    kCyp.forEach((t, i) => { const k = backOut(gT((i % 29) / 29)); put(pk.cyp, i, t.x, t.y, top(t.id), t.rot, k * t.s); }); pk.cyp.done();
+    kVilla.forEach((v, i) => { const k = backOut(clamp01(seg(p, .5, .68) * 1.7 - (i / kVilla.length) * .7)); put(pk.villa, i, v.x, v.y, top(v.id) + .01, v.rot, k < .02 ? 0 : 1, k < .02 ? 0 : k); }); pk.villa.done();
+    kTown.forEach((v, i) => { const k = backOut(clamp01(seg(p, .52, .7) * 1.7 - (i / kTown.length) * .7)); put(pk.town, i, v.x, v.y, top(v.id) + .01, v.rot, k < .02 ? 0 : 1, k < .02 ? 0 : k); }); pk.town.done();
+    yachts.forEach((y, i) => { const k = clamp01(seg(p, .6, .74) * 2 - (i / yachts.length)); put(pk.yacht, i, y.x, y.y, .02 - (1 - k) * .6, y.rot, k); }); pk.yacht.done();
+    kSail.forEach((s, i) => { const k = seg(p, .7, .8); put(pk.sail, i, s.x, s.y, 0, s.rot, k); }); pk.sail.done();
+    const kd = easeOut(seg(p, .55, .68));
+    put(pk.dome, 0, DOME[0], DOME[1], top('domeP'), 0, 1, Math.max(1e-3, kd), 1); pk.dome.done(); pk.dome.show(kd > 0);
+    put(pk.heli, 0, BW.L[1][0], BW.L[1][1], top('platL'), 0, kd); pk.heli.done();
+    put(pk.round, 0, BW.R[1][0], BW.R[1][1], top('platR'), 0, kd); pk.round.done();
+    const kk = easeOut(seg(p, .38, .46)); put(pk.parking, 0, TOWER[0] + 9, TOWER[1] - .3, top('base'), 0, 1, kk, 1); pk.parking.done(); pk.parking.show(kk > 0);
+    const kt = seg(p, .72, .96), floors = Math.round(kt * FLOORS), b0 = top('base');
+    put(pk.podium, 0, TOWER[0], TOWER[1], b0, 0, floors > 0 ? 1 : 0); pk.podium.done();
+    for (let f = 0; f < FLOORS; f++) put(pk.floor, f, TOWER[0], TOWER[1], b0 + PODIUM + f * FH, 0, f < floors ? 1 : 0); pk.floor.done();
+    put(pk.crown, 0, TOWER[0], TOWER[1], b0 + PODIUM + FLOORS * FH, 0, floors >= FLOORS ? 1 : 0); pk.crown.done();
+    crane.position.copy(W(TOWER[0] - 3.2, TOWER[1] - 1.8, b0 + PODIUM + floors * FH)); crane.visible = floors > 0 && floors < FLOORS;
+    const kg = seg(p, .88, 1); ghostMat.opacity = .25 + kg * .6;
+    for (const [key, part] of [['A', pk.gA], ['B', pk.gB], ['T', pk.gT]]) { PLAN[key].forEach(([x, y, sy, r], i) => { const k = easeOut(clamp01(kg * 1.6 - i * .15)); put(part, i, x, y, b0, r, k > 0 ? 1 : 0, k * sy, k > 0 ? 1 : 0); }); part.done(); }
+    return floors;
+  }
+
   // ---------- hotspots (projected to screen by the UI) ----------
   const hotspots = [
-    { key: 'h_first', pos: () => W(TOWER[0], TOWER[1], top('base') + FLOORS * FH + 1.5), stage: 3 },
+    { key: 'h_first', pos: () => W(TOWER[0], TOWER[1], top('base') + (KIT.ready ? PODIUM + CROWN : 0) + FLOORS * FH + 1.5), stage: 3 },
     { key: 'h_dome', pos: () => W(DOME[0], DOME[1], top('domeP') + 10.5), stage: 2 },
     { key: 'h_park', pos: () => W(0, 28, top('spine') + 3), stage: 2 },
     { key: 'h_villas', pos: () => W(-58, 30, top('outerL') + 2.5), stage: 2 },
@@ -380,7 +475,8 @@ export function createIsland(canvas, opts = {}) {
     tower.scale.set(1, h, 1); tower.visible = floors > 0; ftex.repeat.set(2, Math.max(1, floors));
     crown.visible = floors >= FLOORS; crown.position.copy(tower.position).add(new THREE.Vector3(0, h + .14, 0));
     crane.visible = floors > 0 && floors < FLOORS; crane.position.copy(tower.position).add(new THREE.Vector3(-1.5, h, -1.5));
-    const kg = seg(p, .9, 1); ghostMat.opacity = kg * .42; ghosts.forEach(g => (g.visible = kg > 0));
+    const kg = seg(p, .9, 1); ghostMat.opacity = kg * .42; ghosts.forEach(g => (g.visible = kg > 0 && !KIT.ready));
+    if (KIT.ready) return applyKit(p);
     return floors;
   }
 
