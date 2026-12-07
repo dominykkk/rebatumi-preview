@@ -6,7 +6,7 @@ const mobileQ = matchMedia('(max-width: 860px)');
 
 /* ---------------- i18n (LT is in the HTML; EN here) ---------------- */
 const EN = {
-  skip: 'Skip to content', n_sala: 'Island', n_first: 'Ambassadori First', n_butai: 'Apartments', n_build: 'Construction', n_web: 'Webinar', n_gal: 'Gallery', n_contact: 'Contact',
+  skip: 'Skip to content', n_sala: 'Island', n_first: 'Ambassadori First', n_butai: 'Apartments', n_build: 'Construction', n_web: 'Webinar', n_gal: 'Gallery', n_contact: 'Contact', m_island: 'Ambassadori Island', m_site: 'reBatumi website', s_home: 'Home', s_obj: 'Properties', s_new: 'New projects', s_rent: 'Rentals', s_serv: 'Services', s_bank: 'Banks & finance', s_why: 'Why invest', s_blog: 'Blog', s_about: 'About us', s_cont: 'Contacts',
   cta_offer: 'Get an offer', menu: 'Menu', loading: 'Preparing the 3D model…', h_label: 'Ambassadori Island · Batumi', h1a: 'The island', h1b: 'changing Batumi.',
   h_p: "Georgia's largest real-estate project: 84 hectares in the sea, the first 58-storey tower and pre-sales at launch prices. We help you choose and buy an apartment — in Lithuanian.",
   cta_web: 'Webinar on 8 December', b_title: 'How the island rises', rotate: 'Rotate', scrub: 'Construction progress',

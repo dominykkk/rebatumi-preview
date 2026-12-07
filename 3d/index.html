@@ -22,7 +22,7 @@
 
 <header class="hdr" id="hdr">
   <div class="hdr__in">
-    <a class="hdr__logo" href="#top" aria-label="reBatumi"><img src="assets/logo.png" alt="reBatumi" width="150" height="41"></a>
+    <a class="hdr__logo" href="../lt/" aria-label="reBatumi – pagrindinis"><img src="assets/logo.png" alt="reBatumi" width="150" height="41"></a>
     <nav class="nav" aria-label="Puslapio skyriai">
       <a href="#sala" data-i18n="n_sala">Sala</a>
       <a href="#first" data-i18n="n_first">Ambassadori First</a>
@@ -42,10 +42,19 @@
 </header>
 
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Meniu" hidden>
-  <nav>
-    <a href="#sala" data-i18n="n_sala">Sala</a><a href="#first" data-i18n="n_first">Ambassadori First</a><a href="#butai" data-i18n="n_butai">Butai</a>
-    <a href="#galerija" data-i18n="n_gal">Galerija</a><a href="#statybos" data-i18n="n_build">Statybos</a><a href="#vebinaras" data-i18n="n_web">Vebinaras</a><a href="#forma" data-i18n="n_contact">Kontaktai</a>
-  </nav>
+  <div class="menu__cols">
+    <nav aria-labelledby="mh1">
+      <p class="menu__h" id="mh1" data-i18n="m_island">Ambassadori Island</p>
+      <a href="#sala" data-i18n="n_sala">Sala</a><a href="#first" data-i18n="n_first">Ambassadori First</a><a href="#butai" data-i18n="n_butai">Butai</a>
+      <a href="#galerija" data-i18n="n_gal">Galerija</a><a href="#statybos" data-i18n="n_build">Statybos</a><a href="#vebinaras" data-i18n="n_web">Vebinaras</a><a href="#forma" data-i18n="n_contact">Kontaktai</a>
+    </nav>
+    <nav class="menu__site" aria-labelledby="mh2">
+      <p class="menu__h" id="mh2" data-i18n="m_site">reBatumi svetainė</p>
+      <a href="../lt/" data-i18n="s_home">Pagrindinis</a><a href="../lt/nt-objektai" data-i18n="s_obj">NT objektai</a><a href="../lt/nauji-projektai" data-i18n="s_new">Nauji projektai</a>
+      <a href="../lt/for-rent" data-i18n="s_rent">Nuoma</a><a href="../lt/paslaugos" data-i18n="s_serv">Paslaugos</a><a href="../lt/bankai-ir-finansai" data-i18n="s_bank">Bankai ir finansai</a>
+      <a href="../lt/kodel-verta-investuoti-batumyje-gruzijoje" data-i18n="s_why">Kodėl verta investuoti</a><a href="../lt/blog" data-i18n="s_blog">Blogas</a><a href="../lt/about" data-i18n="s_about">Apie mus</a><a href="../lt/susisiekite" data-i18n="s_cont">Kontaktai</a>
+    </nav>
+  </div>
   <a class="btn btn--cognac" href="#forma" data-i18n="cta_offer">Gauti pasiūlymą</a>
 </div>
 

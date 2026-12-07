@@ -340,7 +340,7 @@ export function createIsland(canvas, opts = {}) {
   const HERO_DIR = new THREE.Vector3(.58, .40, -.78).normalize();
   const INTRO_DIR = new THREE.Vector3(.22, .95, -.25).normalize();
   let baseR = 150;
-  function frameDistance() { const a = camera.aspect; return a >= 1 ? 205 : 205 * Math.min(1.6, .82 / a); }
+  function frameDistance() { const a = camera.aspect, k = (opts.frame && opts.frame.dist) || 1; return k * (a >= 1 ? 205 : 205 * Math.min(1.6, .82 / a)); }
   function placeCamera(dir, r) { camera.position.copy(target).addScaledVector(dir, r); camera.lookAt(target); }
 
   // ---------- state ----------
@@ -389,7 +389,7 @@ export function createIsland(canvas, opts = {}) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    if (w / h > 1.15) camera.setViewOffset(w, h, -w * .17, 0, w, h); else if (w / h < .95) camera.setViewOffset(w, h, 0, -h * .08, w, h); else camera.clearViewOffset();
+    const fr = opts.frame || {}; if (w / h > 1.15) camera.setViewOffset(w, h, -w * (fr.x ?? .17), 0, w, h); else if (w / h < .95) camera.setViewOffset(w, h, 0, h * (fr.y ?? -.08), w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix(); baseR = frameDistance();
     if (introCam > 0) placeCamera(HERO_DIR, baseR * dist);
   }

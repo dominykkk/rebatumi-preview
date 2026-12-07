@@ -342,3 +342,12 @@ p+p{margin-top:14px}
 }
 .hdr__logo{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:860px){.contacts a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}.scrub input{height:40px}}
+
+/* site-wide menu: burger on every width, two columns (island sections + reBatumi pages) */
+.burger{display:inline-flex}
+.menu{overflow-y:auto}
+.menu__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 60px;max-width:980px;width:100%;margin-inline:auto}
+.menu__h{font:600 11px/1 var(--h);letter-spacing:.16em;text-transform:uppercase;color:var(--latte-2);margin:0 0 10px}
+.menu__site a{font-size:clamp(17px,1.6vw,21px)!important}
+.menu>.btn{align-self:center}
+@media (max-width:860px){.menu__cols{grid-template-columns:1fr;gap:26px}.menu>.btn{align-self:stretch}}
