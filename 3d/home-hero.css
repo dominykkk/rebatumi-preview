@@ -1,17 +1,10 @@
-/* reBatumi preview: home hero with the 3D island instead of video */
-.ah--3d .ah__media{background:#0A3029}
-.ah--3d .ah__media img{transition:opacity 1.2s}
-.ah--3d.ah--ready .ah__media img{opacity:0}
-.ah__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.ah--3d::after{pointer-events:none;background:
-  linear-gradient(0deg,rgba(6,26,22,.9) 0%,rgba(6,26,22,.45) 30%,rgba(6,26,22,0) 58%),
-  linear-gradient(90deg,rgba(6,26,22,.55) 0%,rgba(6,26,22,0) 52%),
-  linear-gradient(180deg,rgba(6,26,22,.5) 0%,rgba(6,26,22,0) 18%)!important}
+/* reBatumi preview: home hero with the developer's fly-through over Ambassadori Island */
 .ah__3d{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:40px;padding:0 16px;margin-bottom:18px;border-radius:999px;font:600 13px/1.2 Sora,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s}
 .ah__3d:hover{background:rgba(255,255,255,.22)}
 .ah__3d span{color:#E3C7A2}
+.ah--fly{position:relative}
+.ah__credit{position:absolute;right:16px;bottom:10px;z-index:3;margin:0;font:400 11px/1.3 Inter,sans-serif;color:rgba(255,255,255,.6);pointer-events:none}
 @media (max-width:760px){
-  .ah--3d .ah__in{padding-top:calc(36svh + 40px)!important}
-  .ah--3d::after{background:linear-gradient(180deg,rgba(6,26,22,.5) 0%,rgba(6,26,22,0) 14%,rgba(6,26,22,0) 30%,rgba(6,26,22,.85) 44%,rgba(6,26,22,.95) 100%)!important}
   .ah__3d{font-size:12px;min-height:44px}
+  .ah__credit{left:16px;right:16px;font-size:10px}
 }

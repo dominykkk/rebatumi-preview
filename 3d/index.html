@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ambassadori Island 3D – reBatumi (demo)</title>
-<meta name="description" content="Interaktyvus 3D Ambassadori Island maketas: stebėkite, kaip sala kyla iš jūros, ir sužinokite apie pirmąjį 58 aukštų dangoraižį. reBatumi demonstracinė versija.">
+<title>Ambassadori Island – reBatumi (demo)</title>
+<meta name="description" content="Skrydis virš Ambassadori Island ir pirmasis 58 aukštų dangoraižis. reBatumi demonstracinė versija.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A3029">
-<meta property="og:title" content="Ambassadori Island 3D – reBatumi">
+<meta property="og:title" content="Ambassadori Island – reBatumi">
 <meta property="og:description" content="Interaktyvus salos maketas pagal generalinį planą.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/map.jpg">
@@ -15,7 +15,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
@@ -59,14 +58,13 @@
 </div>
 
 <main id="turinys">
-<!-- ============ HERO: 3D island ============ -->
+<!-- ============ HERO: flight over the island (developer's visualisation, scrubbable) ============ -->
 <section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="hero__stage">
-    <img class="hero__fallback" src="assets/map.jpg" alt="" aria-hidden="true">
-    <canvas class="hero__canvas" id="island" aria-label="Interaktyvus 3D salos maketas" role="img"></canvas>
+  <div class="hero__stage" id="flyStage">
+    <img class="hero__fallback" src="assets/fly-poster.jpg" alt="" aria-hidden="true" draggable="false">
+    <video class="hero__video" id="fly" muted playsinline preload="auto" poster="assets/fly-poster.jpg" aria-label="Skrydis virš Ambassadori Island – vystytojo vizualizacija" data-i18n-aria="fly_aria"></video>
     <div class="hero__shade" aria-hidden="true"></div>
-    <div class="hotspots" id="hotspots" aria-label="Salos objektai"></div>
-    <div class="loader" id="loader" role="status"><span class="loader__ring"></span><span data-i18n="loading">Ruošiamas 3D maketas…</span></div>
+    <div class="loader" id="loader" role="status"><span class="loader__ring"></span><span data-i18n="loading">Kraunamas skrydis…</span></div>
   </div>
 
   <div class="hero__copy wrap">
@@ -79,25 +77,17 @@
     </div>
   </div>
 
-  <div class="build" aria-label="Statybos etapai">
+  <div class="build build--fly" aria-label="Skrydis virš salos">
     <div class="build__top">
-      <p class="build__t"><span data-i18n="b_title">Kaip kyla sala</span> <b id="floorTag" hidden></b></p>
+      <p class="build__t"><span data-i18n="b_title">Skrydis virš salos</span></p>
       <div class="build__ctl">
-        <button class="ic" type="button" id="bPlay" aria-label="Pakartoti statybą" title="Pakartoti"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
-        <button class="ic" type="button" id="bZoomIn" aria-label="Priartinti" title="Priartinti"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
-        <button class="ic" type="button" id="bZoomOut" aria-label="Atitolinti" title="Atitolinti"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
-        <button class="ic" type="button" id="bReset" aria-label="Pradinis vaizdas" title="Pradinis vaizdas"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-1.8-4.3L13 11h7V4l-2.4 2.4A8 8 0 0 0 12 4z"/></svg></button>
-        <button class="ic ic--txt" type="button" id="bRotate" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 6c4.4 0 8 1.8 8 4s-3.6 4-8 4l2 2-1.4 1.4L8.2 13l4.4-4.4L14 10l-2 2c3.6 0 6-1.2 6-2s-2.4-2-6-2-6 1-6 2H4c0-2.2 3.6-4 8-4z"/></svg><span data-i18n="rotate">Sukti</span></button>
+        <button class="ic" type="button" id="bPlay" aria-label="Pauzė"><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="ic" type="button" id="bReset" aria-label="Iš pradžių" title="Iš pradžių"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
       </div>
     </div>
-    <ol class="stages" id="stages">
-      <li><button type="button" data-stage="0"><b data-i18n="s1y">2026</b><span data-i18n="s1">Sausumos formavimas – priimta 48 ha</span></button></li>
-      <li><button type="button" data-stage="1"><b data-i18n="s2y">Spalis–lapkritis 2026</b><span data-i18n="s2">199 poliai po 65 m, parkingas 300+ auto</span></button></li>
-      <li><button type="button" data-stage="2"><b data-i18n="s3y">Generalinis planas</b><span data-i18n="s3">49 % žaluma, vilos, jachtklubas</span></button></li>
-      <li><button type="button" data-stage="3"><b data-i18n="s4y">Planuojama 2029</b><span data-i18n="s4">Ambassadori First – 58 aukštai</span></button></li>
-    </ol>
-    <label class="scrub"><span class="sr" data-i18n="scrub">Statybos eiga</span><input type="range" id="scrub" min="0" max="1000" value="0"></label>
-    <p class="build__note" data-i18n="disclaimer">Iliustracija pagal viešą generalinį planą – ne tikslus projekto modelis.</p>
+    <p class="build__hint" data-i18n="fly_hint">Tempkite vaizdą į šonus arba slankiklį – skriskite pirmyn ir atgal.</p>
+    <label class="scrub"><span class="sr" data-i18n="scrub">Skrydžio vieta</span><input type="range" id="scrub" min="0" max="1000" value="0"></label>
+    <p class="build__note" data-i18n="disclaimer">Vizualizacija: Ambassadori Island Batumi (islandambassadori.com).</p>
   </div>
   <a class="hero__down" href="#sala" aria-label="Slinkti žemyn"><span></span></a>
 </section>
@@ -144,7 +134,6 @@
         <li><b>0</b><sup>%</sup><span data-i18n="of4">mokestis parduodant būstą po 2 metų*</span></li>
       </ul>
       <p class="fine" data-i18n="of_note">* Gruzijoje, kai būstas išlaikytas ilgiau nei 2 metus ir taikoma įstatymo lengvata. Kainos ir sąlygos – vystytojo, pasitikslinkite prieš perkant.</p>
-      <button class="btn btn--latte" type="button" data-show-stage="3" data-i18n="show_tower">Rodyti bokštą 3D</button>
     </div>
     <figure class="media"><img src="assets/tower.jpg" alt="Ambassadori First dangoraižio vizualizacija" loading="lazy" width="1400" height="788"></figure>
   </div>
@@ -201,11 +190,11 @@
 <!-- ============ CONSTRUCTION TIMELINE ============ -->
 <section class="sec sec--dark" id="statybos" aria-labelledby="st-h">
   <div class="wrap">
-    <div class="sh"><div><p class="lbl" data-i18n="st_l">Statybos</p><h2 id="st-h"><span data-i18n="st_h1">Statybos</span> <em data-i18n="st_h2">jau vyksta.</em></h2></div><p data-i18n="st_p">Duomenys – iš vystytojo statybų ataskaitų ir naujienų. Paspauskite etapą – parodysime jį 3D makete.</p></div>
+    <div class="sh"><div><p class="lbl" data-i18n="st_l">Statybos</p><h2 id="st-h"><span data-i18n="st_h1">Statybos</span> <em data-i18n="st_h2">jau vyksta.</em></h2></div><p data-i18n="st_p">Duomenys – iš vystytojo statybų ataskaitų ir naujienų.</p></div>
     <ol class="tl">
-      <li><b>2026</b><p data-i18n="tl1">Projektas perėjo iš sausumos formavimo į aktyvių statybų etapą. Oficialiai priimta 48 ha dirbtinės žemės.</p><button class="link" type="button" data-show-stage="0" data-i18n="show3d">Rodyti 3D</button></li>
-      <li><b data-i18n="s2y">Spalis–lapkritis 2026</b><p data-i18n="tl2">Įrengti ir užbetonuoti visi 199 poliai – kiekvienas 65 m gylio. Baigta keturių aukštų automobilių stovėjimo aikštelė daugiau nei 300 automobilių.</p><button class="link" type="button" data-show-stage="1" data-i18n="show3d">Rodyti 3D</button></li>
-      <li><b data-i18n="tl3y">Toliau</b><p data-i18n="tl3">Pirmojo dangoraižio – 58 aukštų First Tower – konstrukcijos.</p><button class="link" type="button" data-show-stage="3" data-i18n="show3d">Rodyti 3D</button></li>
+      <li><b>2026</b><p data-i18n="tl1">Projektas perėjo iš sausumos formavimo į aktyvių statybų etapą. Oficialiai priimta 48 ha dirbtinės žemės.</p></li>
+      <li><b data-i18n="s2y">Spalis–lapkritis 2026</b><p data-i18n="tl2">Įrengti ir užbetonuoti visi 199 poliai – kiekvienas 65 m gylio. Baigta keturių aukštų automobilių stovėjimo aikštelė daugiau nei 300 automobilių.</p></li>
+      <li><b data-i18n="tl3y">Toliau</b><p data-i18n="tl3">Pirmojo dangoraižio – 58 aukštų First Tower – konstrukcijos.</p></li>
     </ol>
   </div>
 </section>
@@ -262,7 +251,7 @@
   <div class="wrap ftr__in">
     <img src="assets/logo.png" alt="reBatumi" width="150" height="41" loading="lazy">
     <p data-i18n="ftr">reBatumi – NT, investicijos ir persikėlimas į Batumį. 20 Luka Asatiani St, Batumi.</p>
-    <p class="fine" data-i18n="ftr_demo">3D maketas – iliustracija pagal viešą Ambassadori Island generalinį planą. Demonstracinė versija peržiūrai.</p>
+    <p class="fine" data-i18n="ftr_demo">Vizualizacijos – Ambassadori Island Batumi (islandambassadori.com). Demonstracinė versija peržiūrai.</p>
   </div>
 </footer>
 

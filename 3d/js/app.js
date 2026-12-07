@@ -1,4 +1,4 @@
-// reBatumi preview-3d — interface logic (separate from the 3D scene in island.js)
+// reBatumi preview — island page interface logic
 document.documentElement.classList.add('js');
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7,11 +7,11 @@ const mobileQ = matchMedia('(max-width: 860px)');
 /* ---------------- i18n (LT is in the HTML; EN here) ---------------- */
 const EN = {
   skip: 'Skip to content', n_sala: 'Island', n_first: 'Ambassadori First', n_butai: 'Apartments', n_build: 'Construction', n_web: 'Webinar', n_gal: 'Gallery', n_contact: 'Contact', m_island: 'Ambassadori Island', m_site: 'reBatumi website', s_home: 'Home', s_obj: 'Properties', s_new: 'New projects', s_rent: 'Rentals', s_serv: 'Services', s_bank: 'Banks & finance', s_why: 'Why invest', s_blog: 'Blog', s_about: 'About us', s_cont: 'Contacts',
-  cta_offer: 'Get an offer', menu: 'Menu', loading: 'Preparing the 3D model…', h_label: 'Ambassadori Island · Batumi', h1a: 'The island', h1b: 'changing Batumi.',
+  cta_offer: 'Get an offer', menu: 'Menu', loading: 'Loading the flight…', h_label: 'Ambassadori Island · Batumi', h1a: 'The island', h1b: 'changing Batumi.',
   h_p: "Georgia's largest real-estate project: 84 hectares in the sea, the first 58-storey tower and pre-sales at launch prices. We help you choose and buy an apartment — in Lithuanian.",
-  cta_web: 'Webinar on 8 December', b_title: 'How the island rises', rotate: 'Rotate', scrub: 'Construction progress',
+  cta_web: 'Webinar on 8 December', b_title: 'Flight over the island', fly_hint: 'Drag the picture sideways or use the slider to fly forward and back.', fly_aria: 'Flight over Ambassadori Island – developer visualisation', pause: 'Pause', restart: 'From the start', scrub: 'Flight position',
   s1y: '2026', s1: 'Land formation – 48 ha accepted', s2y: 'Oct–Nov 2026', s2: '199 piles × 65 m, parking for 300+ cars', s3y: 'Master plan', s3: '49 % green, villas, yacht club', s4y: 'Planned 2029', s4: 'Ambassadori First – 58 floors',
-  disclaimer: 'Illustration based on the public master plan – not an exact project model.',
+  disclaimer: 'Visualisation: Ambassadori Island Batumi (islandambassadori.com).',
   num1: 'island and peninsulas', num2: 'of the area – parks and leisure', floors_u: 'floors', num3: 'first tower, First Tower', num4: 'apartments already bought by buyers from 40 countries',
   about_l: 'About the island', about_h1: 'A future city', about_h2: 'by the sea.',
   about_p1: 'Ambassadori Island Batumi is an artificial island and two peninsulas in the Black Sea. Mixed-use towers, private villas, hotels, shopping and entertainment centres, a yacht club and public spaces are planned here.',
@@ -25,14 +25,14 @@ const EN = {
   rent_l: 'Rental income', rent_h1: 'An island that works', rent_h2: 'all year round.', rent_p: 'The tourist season is not the only source of income: the island’s infrastructure is designed to keep apartments occupied all year.',
   r1h: 'Events centre for 5,000 people', r1p: 'Concerts, international fairs and conferences – demand for accommodation beyond summer.', r2h: 'Water park and entertainment centre', r2p: 'Planned to open next to the building in 2029.', r3h: 'Tickets + accommodation', r3p: 'Ambassadori Hospitality plans to combine event tickets and apartment bookings in one system.', r4h: 'Professional rental management', r4p: 'A management team rents out and looks after your apartment – you don’t need to be in Batumi.',
   gal_l: 'Gallery', gal_p: 'Developer visualisations. Tap a photo to enlarge.', src: 'Information, visualisations and video – developer Ambassadori Island Batumi (islandambassadori.com), December 2026.',
-  st_l: 'Construction', st_h1: 'Construction', st_h2: 'is under way.', st_p: 'Data from the developer’s construction reports and news. Tap a stage to see it on the 3D model.',
+  st_l: 'Construction', st_h1: 'Construction', st_h2: 'is under way.', st_p: 'Data from the developer’s construction reports and news.',
   tl1: 'The project moved from land formation to active construction. 48 ha of reclaimed land officially accepted.', tl2: 'All 199 piles installed and concreted – each 65 m deep. A four-storey car park for more than 300 cars completed.', tl3y: 'Next', tl3: 'Structure of the first tower – the 58-storey First Tower.', show3d: 'Show in 3D',
   web_l: 'Webinar', web_h1: 'Free webinar', web_h2: '8 December, 18:00.', web_p: 'Konstantin Salnikov will present the island concept, the first building, prices, layouts, payment terms, rental management, advantages and risks live on Google Meet. Lithuanian time.', web_btn: 'Register for free',
   f_h1: 'Get', f_h2: 'an offer.', f_p: 'Choose an apartment type and leave your contacts – we will send available apartments, prices and the payment schedule.', c_mail: 'Email', c_addr: 'Address',
   f_type: 'Apartment type', other: 'Other', f_name: 'Name', f_phone: 'WhatsApp number', f_email: 'Email', f_msg: 'Briefly about your question', f_ok: 'I agree that reBatumi may contact me about this request.', f_send: 'Send request', f_demo: 'Demo version: no data is sent anywhere.',
   e_name: 'Please enter your name.', e_phone: 'Enter a number with the country code, e.g. +370 600 00000.', e_email: 'Please check the email address.', e_ok: 'Please tick the consent box.',
   ok_h: 'Thank you!', ok_p: 'On the real site the request would open WhatsApp with your details. Nothing was sent in this demo.', ok_again: 'Fill in again',
-  ftr: 'reBatumi – real estate, investment and relocation to Batumi. 20 Luka Asatiani St, Batumi.', ftr_demo: '3D model – illustration based on the public Ambassadori Island master plan. Demo version for review.',
+  ftr: 'reBatumi – real estate, investment and relocation to Batumi. 20 Luka Asatiani St, Batumi.', ftr_demo: 'Visualisations – Ambassadori Island Batumi (islandambassadori.com). Demo version for review.',
 };
 const HS = {
   lt: {
@@ -54,8 +54,9 @@ const HS = {
     floors: n => `${n} / 58 floors`,
   },
 };
-const ARIA = { lt: { play: 'Pakartoti statybą', zin: 'Priartinti', zout: 'Atitolinti', reset: 'Pradinis vaizdas', close: 'Uždaryti', prev: 'Ankstesnė', next: 'Kita' }, en: { play: 'Replay construction', zin: 'Zoom in', zout: 'Zoom out', reset: 'Reset view', close: 'Close', prev: 'Previous', next: 'Next' } };
+const ARIA = { lt: { play: 'Leisti skrydį', pause: 'Pauzė', reset: 'Iš pradžių', close: 'Uždaryti', prev: 'Ankstesnė', next: 'Kita' }, en: { play: 'Play the flight', pause: 'Pause', reset: 'From the start', close: 'Close', prev: 'Previous', next: 'Next' } };
 
+const LTA = {}; $$('[data-i18n-aria]').forEach(el => { LTA[el.dataset.i18nAria] ??= el.ariaLabel; });
 const LT = {}; $$('[data-i18n]').forEach(el => { LT[el.dataset.i18n] ??= el.textContent; });
 let lang = 'lt';
 try { const s = localStorage.getItem('rb3d-lang'); if (s === 'en') lang = 'en'; } catch {}
@@ -63,9 +64,9 @@ function setLang(l) {
   lang = l; document.documentElement.lang = l;
   $$('[data-i18n]').forEach(el => { const k = el.dataset.i18n, v = l === 'en' ? EN[k] : LT[k]; if (v != null) el.textContent = v; });
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  const a = ARIA[l]; $('#bPlay').ariaLabel = a.play; $('#bZoomIn').ariaLabel = a.zin; $('#bZoomOut').ariaLabel = a.zout; $('#bReset').ariaLabel = a.reset;
+  const a = ARIA[l]; $('#bPlay').ariaLabel = a[document.querySelector('.hero.playing') ? 'pause' : 'play']; $('#bReset').ariaLabel = a.reset; $('#bReset').title = a.reset;
+  $$('[data-i18n-aria]').forEach(el => { const v = l === 'en' ? EN[el.dataset.i18nAria] : LTA[el.dataset.i18nAria]; if (v) el.ariaLabel = v; });
   $$('.sheet__x,.lb__x').forEach(b => (b.ariaLabel = a.close)); $('.lb__prev').ariaLabel = a.prev; $('.lb__next').ariaLabel = a.next;
-  renderPins(); updateFloorTag(true);
   try { localStorage.setItem('rb3d-lang', l); } catch {}
 }
 $$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
@@ -76,7 +77,6 @@ function onScroll() {
   const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
   hdr.classList.toggle('solid', y > innerHeight * .55 || mobileQ.matches && y > 40);
   bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
-  if (island) island.setScroll(Math.min(1, y / innerHeight));
 }
 addEventListener('scroll', onScroll, { passive: true });
 const navLinks = $$('.nav a');
@@ -139,73 +139,38 @@ form.addEventListener('submit', e => {
 });
 $('#formAgain').addEventListener('click', () => { form.reset(); $$('[aria-invalid]', form).forEach(x => x.removeAttribute('aria-invalid')); $$('.err', form).forEach(x => (x.hidden = true)); $('#formOk').hidden = true; form.elements.name.focus(); });
 
-/* ---------------- 3D island ---------------- */
-let island = null, anim = null;
-const hero = $('.hero'), canvas = $('#island'), scrub = $('#scrub'), stageEls = $$('#stages li'), floorTag = $('#floorTag'), hsWrap = $('#hotspots');
-let STAGES = [{ at: 0, end: .3 }, { at: .3, end: .46 }, { at: .46, end: .72 }, { at: .72, end: 1 }];
-
-function webglOK() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; } }
-function setUI(p) {
-  scrub.value = Math.round(p * 1000); scrub.style.setProperty('--v', (p * 100).toFixed(1) + '%');
-  const cur = STAGES.findIndex(s => p < s.end - 1e-4); const idx = cur < 0 ? STAGES.length - 1 : cur;
-  stageEls.forEach((li, i) => { li.classList.toggle('on', i === idx); li.classList.toggle('done', p >= STAGES[i].end - 1e-4); });
-  updateFloorTag();
-}
-let lastFloors = -1;
-function updateFloorTag(force) { if (!island) return; const f = island.floors; if (f === lastFloors && !force) return; lastFloors = f; floorTag.hidden = f <= 0; floorTag.textContent = HS[lang].floors(f); }
-function animateTo(to, ms, from) {
-  if (!island) return; cancelAnimationFrame(anim); const a = from ?? island.progress, t0 = performance.now();
-  if (reduced) { island.setProgress(to); setUI(to); return; }
-  const step = n => { const k = Math.min(1, (n - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const p = a + (to - a) * e; island.setProgress(p); setUI(p); if (k < 1) anim = requestAnimationFrame(step); else if (to >= 1) island.setAutoRotate(true); };
-  anim = requestAnimationFrame(step);
-}
-function showStage(i) { const s = STAGES[i]; island.releaseIntro(); animateTo(s.end, 2200, s.at); }
-
-// hotspots
-const rectOf = sel => { const e = $(sel); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return { left: r.left - c.left, right: r.right - c.left, top: r.top - c.top, bottom: r.bottom - c.top }; };
-const copyRect = () => (mobileQ.matches ? null : rectOf('.hero__copy h1') && (() => { const a = rectOf('.hero__copy .pill-label'), b = rectOf('.hero__copy .btns'); return a && b ? { left: a.left, right: Math.max(rectOf('.hero__copy h1').right, rectOf('.hero__p').right), top: a.top, bottom: b.bottom } : null; })());
-const buildRect = () => (mobileQ.matches ? null : rectOf('.build'));
-let pins = [];
-function renderPins() {
-  if (!island) return; hsWrap.innerHTML = '';
-  pins = island.hotspots.map(h => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hs'; b.textContent = HS[lang].pin[h.key]; b.addEventListener('click', () => showHotspot(h.key)); hsWrap.append(b); return { h, b }; });
-}
-function placePins() {
-  if (island && !hero.hidden) {
-    const p = island.progress, W = canvas.clientWidth, H = canvas.clientHeight;
-    for (const { h, b } of pins) { const s = island.project(h.pos); const cr = copyRect(), br = buildRect(), hw = b.offsetWidth / 2 + 12; const inCopy = cr && s.x > cr.left - hw && s.x < cr.right + hw && s.y > cr.top - 10 && s.y < cr.bottom + 30; const inBuild = br && s.x > br.left - hw && s.x < br.right + hw && s.y > br.top - 10 && s.y < br.bottom + 30;
-      const vis = p >= STAGES[h.stage].end - .02 && !s.behind && !inCopy && !inBuild && s.x > 30 && s.x < W - 30 && s.y > 70 && s.y < H - 10; b.classList.toggle('vis', vis); b.tabIndex = vis ? 0 : -1; b.style.left = s.x + 'px'; b.style.top = s.y + 'px'; }
-    updateFloorTag();
-  }
-  requestAnimationFrame(placePins);
-}
-
-async function boot() {
-  if (!webglOK()) { $('#loader').hidden = true; $('.build').hidden = true; return; }
-  try {
-    const mod = await import('./island.js');
-    island = mod.createIsland(canvas, { mobile: mobileQ.matches || (navigator.hardwareConcurrency || 8) <= 4, reduced, onLost: () => hero.classList.remove('ready') });
-    STAGES = mod.STAGES;
-  } catch (err) { console.warn('3D unavailable, showing image fallback', err); $('#loader').hidden = true; $('.build').hidden = true; return; }
-  hero.classList.add('ready'); renderPins(); requestAnimationFrame(placePins); onScroll();
-  if (reduced) { island.releaseIntro(); island.setProgress(1); setUI(1); } else setTimeout(() => animateTo(1, 10500, 0), 500);
-  scrub.addEventListener('input', () => { cancelAnimationFrame(anim); island.releaseIntro(); const p = scrub.value / 1000; island.setProgress(p); setUI(p); });
-  stageEls.forEach((li, i) => $('button', li).addEventListener('click', () => showStage(i)));
-  $('#bPlay').addEventListener('click', () => { island.setAutoRotate(false); animateTo(1, 9000, 0); });
-  $('#bZoomIn').addEventListener('click', () => island.zoom(.85)); $('#bZoomOut').addEventListener('click', () => island.zoom(1.18)); $('#bReset').addEventListener('click', () => island.reset());
-  const rot = $('#bRotate');
-  rot.addEventListener('click', () => { const on = rot.getAttribute('aria-pressed') !== 'true'; rot.setAttribute('aria-pressed', String(on)); hero.classList.toggle('rotating', on); island.setControls(on); });
-  const syncControls = () => { const desk = !mobileQ.matches; island.setControls(desk || rot.getAttribute('aria-pressed') === 'true'); };
-  mobileQ.addEventListener('change', syncControls); syncControls();
-  $$('[data-show-stage]').forEach(b => b.addEventListener('click', () => { hero.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); setTimeout(() => showStage(+b.dataset.showStage), reduced ? 0 : 650); }));
-  // pointer parallax (desktop only)
-  hero.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = hero.getBoundingClientRect(); island.setPointer((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
-  hero.addEventListener('pointerleave', () => island.setPointer(0, 0));
-  // pause rendering off-screen / hidden tab
-  let onScreen = true; new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; island.setRunning(onScreen && !document.hidden); }).observe(hero);
-  document.addEventListener('visibilitychange', () => island.setRunning(onScreen && !document.hidden));
+/* ---------------- developer fly-through (scrubbable video) ---------------- */
+const hero = $('.hero'), stage = $('#flyStage'), video = $('#fly'), scrub = $('#scrub'), bPlay = $('#bPlay');
+let want = null, seeking = false;
+function setUI(t) { const d = video.duration || 1, p = Math.min(1, t / d); scrub.value = Math.round(p * 1000); scrub.style.setProperty('--v', (p * 100).toFixed(1) + '%'); }
+function seek(t) { const d = video.duration; if (!d) return; want = Math.max(0, Math.min(d - .04, t)); setUI(want); if (!seeking) { seeking = true; video.currentTime = want; } }
+video.addEventListener('seeked', () => { seeking = false; if (want != null && Math.abs(video.currentTime - want) > .03) seek(want); else want = null; });
+function setPlaying(on) { hero.classList.toggle('playing', on); bPlay.ariaLabel = ARIA[lang][on ? 'pause' : 'play']; }
+function play() { if (video.ended || video.currentTime >= video.duration - .05) video.currentTime = 0; const pr = video.play(); if (pr) pr.catch(() => setPlaying(false)); }
+function tick() { if (!video.paused && !seeking) setUI(video.currentTime); requestAnimationFrame(tick); }
+function boot() {
+  const small = matchMedia('(max-width: 860px)').matches || (navigator.connection && navigator.connection.saveData);
+  video.src = small ? 'assets/fly-960.mp4' : 'assets/fly-1600.mp4';
+  video.addEventListener('loadeddata', () => { hero.classList.add('ready'); setUI(video.currentTime); }, { once: true });
+  video.addEventListener('error', () => { $('#loader').hidden = true; $('.build').hidden = true; }, { once: true });
+  video.addEventListener('play', () => setPlaying(true)); video.addEventListener('pause', () => setPlaying(false)); video.addEventListener('ended', () => setPlaying(false));
+  video.addEventListener('loadedmetadata', () => { if (!reduced) play(); else setPlaying(false); }, { once: true });
+  scrub.addEventListener('input', () => { video.pause(); seek(scrub.value / 1000 * (video.duration || 0)); });
+  bPlay.addEventListener('click', () => (video.paused ? play() : video.pause()));
+  $('#bReset').addEventListener('click', () => { video.pause(); seek(0); if (!reduced) setTimeout(play, 60); });
+  // drag sideways on the picture = fly forward / back (vertical swipe still scrolls the page)
+  let drag = null;
+  stage.addEventListener('pointerdown', e => { if (e.button > 0 || !video.duration) return; drag = { x: e.clientX, t: want ?? video.currentTime, id: e.pointerId, moved: false }; });
+  stage.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; if (!drag.moved) { drag.moved = true; video.pause(); stage.classList.add('dragging'); try { stage.setPointerCapture(e.pointerId); } catch {} } seek(drag.t + dx / stage.clientWidth * video.duration * 1.2); });
+  const end = () => { drag = null; stage.classList.remove('dragging'); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end); stage.addEventListener('dragstart', e => e.preventDefault());
+  // pause when off-screen / hidden tab
+  let onScreen = true, wasPlaying = false;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (!onScreen && !video.paused) { wasPlaying = true; video.pause(); } else if (onScreen && wasPlaying) { wasPlaying = false; play(); } }).observe(hero);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !video.paused) { wasPlaying = true; video.pause(); } else if (!document.hidden && onScreen && wasPlaying) { wasPlaying = false; play(); } });
+  requestAnimationFrame(tick);
 }
 if (lang !== 'lt') setLang(lang);
 onScroll();
 boot();
-window.__rb3d = { get island() { return island; }, go(p) { cancelAnimationFrame(anim); island.releaseIntro(); island.setProgress(p); setUI(p); } }; // test hook
+window.__rb3d = { video, go(p) { video.pause(); seek(p * (video.duration || 0)); } }; // test hook
