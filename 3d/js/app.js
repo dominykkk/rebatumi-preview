@@ -150,7 +150,16 @@ function play() { if (video.ended || video.currentTime >= video.duration - .05) 
 function tick() { if (!video.paused && !seeking) setUI(video.currentTime); requestAnimationFrame(tick); }
 function boot() {
   const small = matchMedia('(max-width: 860px)').matches || (navigator.connection && navigator.connection.saveData);
-  video.src = small ? 'assets/fly-960.mp4' : 'assets/fly-1600.mp4';
+  const src = small ? 'assets/fly-960.mp4' : 'assets/fly-1600.mp4';
+  video.src = src;
+  // over the network every seek waits for a byte-range download (seconds); keep the whole clip in memory so scrubbing is instant
+  fetch(src).then(r => (r.ok ? r.blob() : null)).then(bl => {
+    if (!bl) return;
+    const t = want ?? video.currentTime, wasPlaying = !video.paused;
+    seeking = false; want = null;
+    video.addEventListener('loadedmetadata', () => { video.currentTime = t; if (wasPlaying) play(); hero.classList.add('local'); }, { once: true });
+    video.src = URL.createObjectURL(bl);
+  }).catch(() => {});
   video.addEventListener('loadeddata', () => { hero.classList.add('ready'); setUI(video.currentTime); }, { once: true });
   video.addEventListener('error', () => { $('#loader').hidden = true; $('.build').hidden = true; }, { once: true });
   video.addEventListener('play', () => setPlaying(true)); video.addEventListener('pause', () => setPlaying(false)); video.addEventListener('ended', () => setPlaying(false));
