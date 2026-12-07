@@ -150,7 +150,7 @@ function play() { if (video.ended || video.currentTime >= video.duration - .05) 
 function tick() { if (!video.paused && !seeking) setUI(video.currentTime); requestAnimationFrame(tick); }
 function boot() {
   const small = matchMedia('(max-width: 860px)').matches || (navigator.connection && navigator.connection.saveData);
-  const src = small ? 'assets/fly-960.mp4' : 'assets/fly-1600.mp4';
+  const src = small ? 'assets/fly-960.mp4' : 'assets/fly-1280.mp4';
   video.src = src;
   // over the network every seek waits for a byte-range download (seconds); keep the whole clip in memory so scrubbing is instant
   fetch(src).then(r => (r.ok ? r.blob() : null)).then(bl => {

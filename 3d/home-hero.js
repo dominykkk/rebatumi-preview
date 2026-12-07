@@ -12,7 +12,7 @@ if (video) {
   if (img) img.src = poster;
   video.poster = poster;
   video.innerHTML = '';
-  video.src = base + (small ? 'assets/fly-960.mp4' : 'assets/fly-1600.mp4');
+  video.src = base + (small ? 'assets/fly-960.mp4' : 'assets/fly-1280.mp4');
   video.muted = true; video.loop = true;
   video.load();
   const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
