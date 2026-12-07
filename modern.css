@@ -220,3 +220,36 @@ a.web__c:hover{background:var(--bg-2)}
 .m-sub a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .m-sub{gap:0 18px}
 @media (max-width:760px){.lang a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px}}
+
+/* ===== v8.1 polish (design review 07.12) ===== */
+/* form chips: field-label rule was overriding them */
+.agf__form .agf__chips label>span{display:inline-flex;align-items:center;min-height:42px;margin:0;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--milk);font:500 14px/1.2 var(--body);color:var(--brand);letter-spacing:0}
+.agf__form .agf__chips label:hover>span{border-color:var(--brand)}
+.agf__form .agf__chips input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+.agf__chips legend{margin-bottom:14px}
+.agf__chips{gap:8px}
+/* form field labels + contact list labels: readable */
+.agf__form label>span{color:rgba(10,48,41,.62);font-size:12.5px}
+.agf__contacts span{color:rgba(255,255,255,.62);font-size:12.5px}
+/* topics: line grid, no card fill */
+.topics__c{background:none!important;box-shadow:none!important}
+/* hero: CTAs under the copy, left aligned */
+.ah__row{grid-template-columns:minmax(0,1fr);justify-items:start;gap:26px}
+.ah__p{max-width:52ch}
+/* equal title baselines in card rows */
+@media (min-width:761px){.prj__k,.team__r{min-height:2.7em}}
+/* pricing: 2 cards fill the row; text price smaller */
+.pk--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pk__p--t{font-size:clamp(26px,2.2vw,34px);line-height:1.1}
+/* timeline text measure */
+.tl7 p{max-width:68ch}
+.note{max-width:90ch}
+/* light latte section for rhythm */
+.sec--latte{background:var(--latte)}
+.sec--latte .sh__p{color:rgba(10,48,41,.72)}
+/* footer: no rounded notch against dark sections; readable links */
+.ftr{border-radius:0!important;border-top:1px solid rgba(255,255,255,.08)}
+.ftr__links a,.ftr__x a,.ftr small,.ftr__rights{font-size:13px}
+/* floating WhatsApp in brand colour */
+.wa{background:var(--brand);box-shadow:0 10px 30px rgba(10,48,41,.3)}
+.rows li a>span{color:rgba(10,48,41,.6)}
