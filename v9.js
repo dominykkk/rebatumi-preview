@@ -118,4 +118,49 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('yt9__x')) close(); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) close(); });
   }
+  /* ---- why-invest: 2012 ↔ 2026 curtain (drag / keys), one hint swing on first view ---- */
+  $$('.ba9').forEach(function (fig) {
+    var r = $('.ba9__r', fig);
+    var set = function (v) { fig.style.setProperty('--p', v + '%'); };
+    r.addEventListener('input', function () { set(r.value); fig.classList.add('used'); });
+    if (reduced || !window.IntersectionObserver) return;
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      var t0 = null, dur = 2200;
+      var step = function (t) {
+        if (fig.classList.contains('used')) return;
+        if (!t0) t0 = t; var k = Math.min((t - t0) / dur, 1);
+        var v = 50 + Math.sin(k * Math.PI * 2) * 28; set(v); r.value = v;
+        if (k < 1) requestAnimationFrame(step); else { set(50); r.value = 50; }
+      };
+      setTimeout(function () { requestAnimationFrame(step); }, 400);
+    }, { threshold: .5 });
+    io.observe(fig);
+  });
+
+  /* ---- live numbers: count up when the cards come into view ---- */
+  $$('.cnt9').forEach(function (box) {
+    var nums = $$('[data-cnt9]', box).map(function (b) {
+      var tn = b.firstChild; if (!tn || tn.nodeType !== 3) return null;
+      var m = tn.nodeValue.match(/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/); if (!m) return null;
+      var sep = m[2].indexOf(',') > -1 ? ',' : '.', dec = (m[2].split(/[.,]/)[1] || '').length;
+      return { tn: tn, pre: m[1], to: parseFloat(m[2].replace(',', '.')), post: m[3], sep: sep, dec: dec };
+    }).filter(Boolean);
+    var fmt = function (n, x) { return x.pre + n.toFixed(x.dec).replace('.', x.sep) + x.post; };
+    var run = function () {
+      box.classList.add('on');
+      if (reduced) return;
+      var t0 = null, dur = 1400;
+      nums.forEach(function (x) { x.tn.nodeValue = fmt(0, x); });
+      var step = function (t) {
+        if (!t0) t0 = t; var k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+        nums.forEach(function (x) { x.tn.nodeValue = fmt(x.to * e, x); });
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!window.IntersectionObserver) return run();
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: .4 });
+    io.observe(box);
+  });
 })();
