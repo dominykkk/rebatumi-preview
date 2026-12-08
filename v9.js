@@ -97,7 +97,7 @@
       });
     });
   });
-  var ytCards = $$('.yt9__c[data-yt]');
+  var ytCards = $$('.yt9__c[data-yt], .st9__ph');
   if (ytCards.length) {
     var dlg = document.createElement('div');
     dlg.className = 'yt9__m'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'YouTube');
@@ -139,7 +139,7 @@
   });
 
   /* ---- live numbers: count up when the cards come into view ---- */
-  $$('.cnt9').forEach(function (box) {
+  $$('.cnt9, [data-dk9]').forEach(function (box) {
     var nums = $$('[data-cnt9]', box).map(function (b) {
       var tn = b.firstChild; if (!tn || tn.nodeType !== 3) return null;
       var m = tn.nodeValue.match(/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/); if (!m) return null;
@@ -162,5 +162,60 @@
     if (!window.IntersectionObserver) return run();
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: .4 });
     io.observe(box);
+  });
+  /* ---- video cards: muted preview while the mouse is over the card (desktop only) ---- */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
+    $$('.yt9__c[data-yt]').forEach(function (c) {
+      var t = null;
+      c.addEventListener('mouseenter', function () {
+        t = setTimeout(function () {
+          if ($('.yt9__pv', c)) return;
+          var id = c.dataset.yt, f = document.createElement('iframe');
+          f.className = 'yt9__pv'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.allow = 'autoplay; encrypted-media';
+          f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + id + '&playsinline=1&rel=0&modestbranding=1&disablekb=1';
+          $('figure', c).insertBefore(f, $('.yt9__who', c)); c.classList.add('pv');
+        }, 300);
+      });
+      c.addEventListener('mouseleave', function () { clearTimeout(t); var f = $('.yt9__pv', c); if (f) f.remove(); c.classList.remove('pv'); });
+    });
+  }
+  /* ---- listings deck: the top card flies off, goes to the back (pauses on hover) ---- */
+  $$('[data-dk9]').forEach(function (dk) {
+    var cards = $$('.dk9__c', dk), order = cards.map(function (_, i) { return i; }), hold = false;
+    var lay = function () { order.forEach(function (ci, pos) { cards[ci].style.setProperty('--p', Math.min(pos, 5)); }); };
+    lay();
+    if (reduced || cards.length < 2) return;
+    dk.addEventListener('mouseenter', function () { hold = true; }); dk.addEventListener('mouseleave', function () { hold = false; });
+    setInterval(function () {
+      if (hold || document.hidden) return;
+      var top = cards[order[0]]; top.classList.add('out');
+      setTimeout(function () { order.push(order.shift()); top.style.transition = 'none'; top.classList.remove('out'); lay(); top.offsetWidth; top.style.transition = ''; lay(); }, 620);
+    }, 2600);
+  });
+
+  /* ---- live screen: countdown to the next webinar ---- */
+  $$('[data-lv9] .lv9__cd').forEach(function (el) {
+    var at = Date.parse(el.dataset.at), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var tick = function () {
+      var ms = at - Date.now();
+      if (ms <= 0) { el.textContent = 'vyksta / įvyko'; return; }
+      var t = Math.floor(ms / 1000), d = Math.floor(t / 86400);
+      el.textContent = 'iki pradžios ' + (d ? d + ' d. ' : '') + two(Math.floor(t % 86400 / 3600)) + ':' + two(Math.floor(t % 3600 / 60)) + ':' + two(t % 60);
+    };
+    tick(); setInterval(tick, 1000);
+  });
+
+  /* ---- stories phone: our videos one by one, tap opens the current one ---- */
+  $$('[data-st9]').forEach(function (st) {
+    var ph = $('.st9__ph', st), sl = $$('.st9__s', st), bars = $$('.st9__bars i', st), i = 0, D = 4000;
+    var show = function (k) {
+      sl.forEach(function (s, j) { s.classList.toggle('on', j === k); });
+      bars.forEach(function (b, j) { b.classList.remove('on'); b.classList.toggle('done', j < k); });
+      var b = bars[k]; b.offsetWidth; b.style.setProperty('--d', D + 'ms'); b.classList.add('on');
+      ph.href = 'https://www.youtube.com/watch?v=' + sl[k].dataset.id; ph.dataset.yt = sl[k].dataset.id;
+    };
+    show(0);
+    if (reduced) return;
+    setInterval(function () { if (!document.hidden) { i = (i + 1) % sl.length; show(i); } }, D);
   });
 })();
