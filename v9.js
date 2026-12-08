@@ -21,7 +21,8 @@
       var ms = Date.parse(cur.dataset.at) - Date.now();
       if (ms <= 0) { cur = pick(); return; }
       var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-      $('.live9__cd', cur).textContent = 'liko ' + (d ? d + ' d. ' : '') + two(h) + ':' + two(m) + ':' + two(s % 60);
+      var en = cur.dataset.lang === 'en';
+      $('.live9__cd', cur).textContent = (en ? 'in ' : 'liko ') + (d ? d + (en ? ' d ' : ' d. ') : '') + two(h) + ':' + two(m) + ':' + two(s % 60);
     };
     tick(); setInterval(tick, 1000);
   }
@@ -29,7 +30,7 @@
   /* ---- income calculator ---- */
   var calc = $('.calc9');
   if (calc) {
-    var f = $('form', calc), fmt = new Intl.NumberFormat('lt-LT', { maximumFractionDigits: 0 });
+    var f = $('form', calc), fmt = new Intl.NumberFormat(f && f.dataset.lang === 'en' ? 'en-US' : 'lt-LT', { maximumFractionDigits: 0 });
     var num = function (n) { return fmt.format(Math.round(n)).replace(/ | /g, ' '); };
     var run = function () {
       var price = +f.price.value, y = +f.yield.value, yrs = +f.years.value, tax = f.tax.checked ? 0.05 : 0;
@@ -40,7 +41,7 @@
       $('[data-r=month]', calc).textContent = num(year / 12);
       $('[data-r=year]', calc).textContent = num(year) + ' USD';
       $('[data-r=total]', calc).textContent = num(year * yrs) + ' USD';
-      $('[data-r=totalL]', calc).textContent = 'per ' + yrs + (yrs === 1 ? ' metus' : yrs < 10 ? ' metus' : ' metų');
+      $('[data-r=totalL]', calc).textContent = f.dataset.lang === 'en' ? (yrs === 1 ? 'over 1 year' : 'over ' + yrs + ' years') : 'per ' + yrs + (yrs < 10 ? ' metus' : ' metų');
       $$('input[type=range]', f).forEach(function (r) { r.style.setProperty('--v', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); });
     };
     f.addEventListener('input', run); run();
@@ -84,5 +85,37 @@
     };
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) set(+e.target.dataset.step); }); }, { rootMargin: '-45% 0px -45% 0px' });
     items.forEach(function (li) { io.observe(li); li.addEventListener('click', function () { set(+li.dataset.step); }); });
+  }
+  /* ---- YouTube cards: topic filter + play in a dialog (youtube-nocookie) ---- */
+  $$('[data-yt9]').forEach(function (sec) {
+    var btns = $$('.yt9__f button', sec), cards = $$('.yt9__c[data-t]', sec), row = $('.yt9__r', sec);
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+        cards.forEach(function (c) { c.hidden = b.dataset.t !== 'all' && c.dataset.t !== b.dataset.t; });
+        row.scrollTo({ left: 0, behavior: reduced ? 'auto' : 'smooth' });
+      });
+    });
+  });
+  var ytCards = $$('.yt9__c[data-yt]');
+  if (ytCards.length) {
+    var dlg = document.createElement('div');
+    dlg.className = 'yt9__m'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'YouTube');
+    dlg.innerHTML = '<div class="yt9__box"><button type="button" class="yt9__x" aria-label="Uždaryti">×</button><div class="yt9__v"></div><a class="yt9__open" target="_blank" rel="noopener">YouTube ↗</a></div>';
+    document.body.appendChild(dlg);
+    var last = null;
+    var close = function () { dlg.hidden = true; $('.yt9__v', dlg).innerHTML = ''; document.documentElement.style.overflow = ''; if (last) last.focus(); };
+    ytCards.forEach(function (c) {
+      c.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault(); last = c;
+        var id = c.dataset.yt, b = $('b', c);
+        $('.yt9__v', dlg).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1" title="' + (b ? b.textContent.replace(/"/g, '&quot;') : 'YouTube') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        $('.yt9__open', dlg).href = c.href;
+        dlg.hidden = false; document.documentElement.style.overflow = 'hidden'; $('.yt9__x', dlg).focus();
+      });
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('yt9__x')) close(); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) close(); });
   }
 })();
