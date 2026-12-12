@@ -17,6 +17,7 @@
       if (!f.reportValidity()) return;
       var d = new FormData(f), svc = d.get('svc') || '—';
       var lines = [f.dataset.intro, (f.dataset.kind || 'Paslauga') + ': ' + svc, 'Vardas: ' + d.get('name'), 'WhatsApp: ' + d.get('phone')];
+      if (d.get('use')) lines.push('Naudojimas: ' + d.get('use'));
       if (d.get('email')) lines.push('El. paštas: ' + d.get('email'));
       if (d.get('msg')) lines.push('Klausimas: ' + d.get('msg'));
       if (f.dataset.mail) { location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent(lines[0]) + '&body=' + encodeURIComponent(lines.slice(1).join('\n')); return; }

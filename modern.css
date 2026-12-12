@@ -253,3 +253,5 @@ a.web__c:hover{background:var(--bg-2)}
 /* floating WhatsApp in brand colour */
 .wa{background:var(--brand);box-shadow:0 10px 30px rgba(10,48,41,.3)}
 .rows li a>span{color:rgba(10,48,41,.6)}
+
+@media (max-width:760px){.pk--2{grid-template-columns:1fr}}
