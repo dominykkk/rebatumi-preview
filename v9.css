@@ -56,8 +56,8 @@
 .isl9{background:var(--brand);color:#fff;--fg:#fff;--fg-2:rgba(255,255,255,.76);--line:rgba(255,255,255,.14)}
 .isl9__in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
 .isl9__img{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
-.isl9__img img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.16,.8,.24,1)}
-.isl9__img:hover img{transform:scale(1.04)}
+.isl9__img img,.isl9__img video{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.16,.8,.24,1)}
+.isl9__img:hover img,.isl9__img:hover video{transform:scale(1.04)}
 .isl9__img .badge{position:absolute;left:16px;top:16px}
 .isl9 .lbl{color:#E3C7A2}
 .isl9 .tt{color:#fff}

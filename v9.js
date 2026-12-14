@@ -101,7 +101,7 @@
   if (ytCards.length) {
     var dlg = document.createElement('div');
     dlg.className = 'yt9__m'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'YouTube');
-    dlg.innerHTML = '<div class="yt9__box"><button type="button" class="yt9__x" aria-label="Uždaryti">×</button><div class="yt9__v"></div><a class="yt9__open" target="_blank" rel="noopener">YouTube ↗</a></div>';
+    dlg.innerHTML = '<div class="yt9__box"><button type="button" class="yt9__x" aria-label="Uždaryti">×</button><div class="yt9__v"></div><a class="yt9__open" href="https://www.youtube.com/channel/UCdijADU-al9OM1tHESZWrVg" target="_blank" rel="noopener">YouTube ↗</a></div>';
     document.body.appendChild(dlg);
     var last = null;
     var close = function () { dlg.hidden = true; $('.yt9__v', dlg).innerHTML = ''; document.documentElement.style.overflow = ''; if (last) last.focus(); };
